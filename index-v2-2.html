@@ -39,6 +39,12 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 .dashboard-poster{margin:0 0 20px;background:var(--navy);border:1px solid #dbe3ef;border-radius:14px;overflow:hidden;box-shadow:0 3px 12px #1b365012}
 .dashboard-poster img{display:block;width:100%;height:auto}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yusuf Fleet">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 <div class="authgate" id="authGate"><div class="authcard"><h2>Yusuf Fleet & Logistics</h2><p>Sign in with the administrator account you already created. Your records are saved on this device and can synchronise to your private cloud account when online.</p>
@@ -151,7 +157,14 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 <div class="panel" style="margin-top:15px"><h3>Backup and restore</h3><p class="muted">Download a copy of all your records regularly. A backup file can be restored on this device.</p><div class="toolbar"><button class="btn primary" onclick="exportBackup()">Download full backup (JSON)</button><label class="btn" for="importFile">Choose backup to restore</label><input type="file" id="importFile" accept="application/json" hidden><button class="btn" onclick="syncCloud(true)">Synchronise now</button></div><div class="notice">The app saves locally for offline use. Cloud synchronisation requires internet access and your Supabase account. Keep your backup file somewhere safe.</div><p class="muted" id="lastSaved"></p></div>
 </section>
 </div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+// Enable offline app-shell caching on supported browsers.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline setup unavailable:', err));
+  });
+}
+</script>
 <script>
 'use strict';
 const SUPABASE_URL='https://adsjyztkkdzxtmdubbdc.supabase.co';
@@ -266,5 +279,12 @@ window.addEventListener('online',()=>syncCloud(false));window.addEventListener('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)syncCloud(false)});
 render();
 (async()=>{try{const {data:{session}}=await supabaseClient.auth.getSession();if(session)await finishSignIn(session);else $('authGate').classList.remove('hidden')}catch(err){console.error(err);$('authGate').classList.remove('hidden');setAuthMessage('Could not check sign-in status. Connect to the internet and try again.',true)}})();
+
+// Enable offline app-shell caching on supported browsers.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline setup unavailable:', err));
+  });
+}
 </script>
 </body></html>
